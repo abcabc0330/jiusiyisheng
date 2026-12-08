@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>推演沙盘 · 九死一生</title>
+<meta name="description" content="九死一生推演沙盘：赌徒破产、俄罗斯轮盘、蒙特霍尔、期望值收敛、凯利公式、生存衰减六个可调参数的蒙特卡洛模拟器。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0b'/%3E%3Ctext x='32' y='46' font-size='44' text-anchor='middle' fill='%23ff4a3d' font-family='serif'%3E九%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"九死一生 · 推演沙盘","url":"https://jiusiyisheng.com/sandbox.html","applicationCategory":"EducationalApplication","description":"高风险决策的交互式蒙特卡洛推演沙盘","inLanguage":"zh-CN"}
+</script>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <a href="index.html" class="brand"><span class="dot">九</span> 九死一生 <small>risk lab</small></a>
+    <div class="nav-links" id="nav">
+      <a href="index.html">首页</a><a href="rules.html">规则库</a>
+      <a href="sandbox.html" class="active">推演沙盘</a><a href="experiments.html">极限实验</a><a href="about.html">关于</a>
+      <a href="sandbox.html" class="cta">开始推演 →</a>
+    </div>
+    <button class="menu-toggle" onclick="document.getElementById('nav').classList.toggle('open')">菜单</button>
+  </div>
+</header>
+
+<main>
+  <section class="section-sm">
+    <div class="wrap">
+      <span class="kicker">SIMULATION SANDBOX / 6 MODELS</span>
+      <h1 style="margin:22px 0 18px;font-size:clamp(42px,6vw,72px)">推演沙盘</h1>
+      <p class="lead narrow">拖参数、点运行、看曲线。每个模型背后是 <span class="num amber" id="globalRuns">—</span> 次独立模拟——让直觉输给数字。</p>
+    </div>
+  </section>
+  <div class="divider"></div>
+
+  <section class="section-sm">
+    <div class="wrap sim-layout">
+      <nav class="sim-nav" id="simNav">
+        <button data-sim="ruin" class="active"><span>SIM 01</span>赌徒破产</button>
+        <button data-sim="survival"><span>SIM 02</span>生存衰减 / 九死一生</button>
+        <button data-sim="roulette"><span>SIM 03</span>俄罗斯轮盘</button>
+        <button data-sim="monty"><span>SIM 04</span>蒙特霍尔悖论</button>
+        <button data-sim="ev"><span>SIM 05</span>期望值收敛</button>
+        <button data-sim="kelly"><span>SIM 06</span>凯利仓位</button>
+      </nav>
+
+      <!-- SIM 1: RUIN -->
+      <div class="sim-panel sim-view" id="view-ruin">
+        <h3>赌徒破产</h3>
+        <p class="sim-desc">从本金 B 出发，每次押注固定金额，胜率 p。要么赚到目标 T 收手，要么本金归零出局。看看"小优势 + 有限本金"到底能撑多久。</p>
+        <div class="controls">
+          <div class="ctrl"><label>初始本金 B <b id="ruin-b-v">100</b></label><input type="range" id="ruin-b" min="10" max="1000" step="10" value="100"></div>
+          <div class="ctrl"><label>目标本金 T <b id="ruin-t-v">200</b></label><input type="range" id="ruin-t" min="20" max="2000" step="20" value="200"></div>
+          <div class="ctrl"><label>单次胜率 p <b id="ruin-p-v">0.50</b></label><input type="range" id="ruin-p" min="5" max="95" step="1" value="50"></div>
+          <div class="ctrl"><label>每次押注 <b id="ruin-bet-v">10</b></label><input type="range" id="ruin-bet" min="1" max="50" step="1" value="10"></div>
+          <div class="ctrl"><label>模拟路径数 <b id="ruin-n-v">2000</b></label><input type="range" id="ruin-n" min="200" max="10000" step="200" value="2000"></div>
+          <div class="ctrl"><label>单局最多步数 <b id="ruin-max-v">10000</b></label><input type="range" id="ruin-max" min="1000" max="20000" step="1000" value="10000"></div>
+        </div>
+        <div class="sim-actions"><button class="btn btn-primary" data-run="ruin">▶ 运行推演</button><span class="note" data-status="ruin">参数已就绪</span></div>
+        <div class="results">
+          <div class="result"><div class="label">破产概率</div><div class="value hot" id="ruin-r-ruin">—</div></div>
+          <div class="result"><div class="label">达标概率</div><div class="value ok" id="ruin-r-win">—</div></div>
+          <div class="result"><div class="label">平均步数</div><div class="value" id="ruin-r-steps">—</div></div>
+          <div class="result"><div class="label">理论破产率</div><div class="value warn" id="ruin-r-theory">—</div></div>
+        </div>
+        <div class="chart-box"><div class="chart-title">本金路径 · 20 条随机轨迹</div><canvas id="ruin-canvas" width="760" height="280"></canvas></div>
+        <div class="formula" id="ruin-formula">理论破产率（p≠0.5）：P(ruin) = ((q/p)^i − (q/p)^k) / (1 − (q/p)^k)，i=B/bet，k=T/bet</div>
+        <p class="disclaimer">推演为教学模型，假设每局独立、无庄家抽水、无资金时间成本。现实赌场规则会额外侵蚀你的胜率。</p>
+      </div>
+
+      <!-- SIM 2: SURVIVAL -->
+      <div class="sim-panel sim-view hidden" id="view-survival">
+        <h3>生存衰减 · 九死一生</h3>
+        <p class="sim-desc">单次生还概率 p，重复 n 次后"全部生还"的概率是 pⁿ。把次数拖大，看一条高概率的安全线如何塌成小概率。默认就是"九死一生"：0.9⁹。</p>
+        <div class="controls">
+          <div class="ctrl"><label>单次生还率 p <b id="sur-p-v">0.90</b></label><input type="range" id="sur-p" min="10" max="99" step="1" value="90"></div>
+          <div class="ctrl"><label>重复次数 n <b id="sur-n-v">9</b></label><input type="range" id="sur-n" min="1" max="50" step="1" value="9"></div>
+          <div class="ctrl"><label>模拟次数 <b id="sur-m-v">10000</b></label><input type="range" id="sur-m" min="1000" max="50000" step="1000" value="10000"></div>
+          <div class="ctrl"><label>比较生还率 <b id="sur-c-v">0.80</b></label><input type="range" id="sur-c" min="10" max="99" step="1" value="80"></div>
+        </div>
+        <div class="sim-actions"><button class="btn btn-primary" data-run="survival">▶ 运行推演</button><span class="note" data-status="survival">参数已就绪</span></div>
+        <div class="results">
+          <div class="result"><div class="label">n 次后生还率</div><div class="value hot" id="sur-r-pn">—</div></div>
+          <div class="result"><div class="label">模拟实测</div><div class="value" id="sur-r-sim">—</div></div>
+          <div class="result"><div class="label">对比组 pⁿ</div><div class="value warn" id="sur-r-cmp">—</div></div>
+          <div class="result"><div class="label">至少死一次</div><div class="value" id="sur-r-dead">—</div></div>
+        </div>
+        <div class="chart-box"><div class="chart-title">生还概率随次数衰减 · 两条曲线</div><canvas id="sur-canvas" width="760" height="280"></canvas></div>
+        <div class="formula">P(全部生还) = pⁿ　｜　P(至少一次死亡) = 1 − pⁿ　｜　半衰次数 = ln(0.5)/ln(p)</div>
+        <p class="disclaimer">模型假设每次暴露相互独立。现实中的风险常常相关，重复暴露的后果可能比 pⁿ 更糟。</p>
+      </div>
+
+      <!-- SIM 3: ROULETTE -->
+      <div class="sim-panel sim-view hidden" id="view-roulette">
+        <h3>俄罗斯轮盘</h3>
+        <p class="sim-desc">左轮有 6 个弹膛、装 k 发子弹，每次扣扳机后随机重置。单发生还率 = (6−k)/6。连开 n 枪还能站着离开的概率是多少？</p>
+        <div class="controls">
+          <div class="ctrl"><label>弹膛数 <b id="rou-s-v">6</b></label><input type="range" id="rou-s" min="2" max="12" step="1" value="6"></div>
+          <div class="ctrl"><label>子弹数 <b id="rou-k-v">1</b></label><input type="range" id="rou-k" min="1" max="5" step="1" value="1"></div>
+          <div class="ctrl"><label>开枪次数 n <b id="rou-n-v">6</b></label><input type="range" id="rou-n" min="1" max="20" step="1" value="6"></div>
+          <div class="ctrl"><label>模拟次数 <b id="rou-m-v">20000</b></label><input type="range" id="rou-m" min="1000" max="50000" step="1000" value="20000"></div>
+        </div>
+        <div class="sim-actions"><button class="btn btn-primary" data-run="roulette">▶ 运行推演</button><span class="note" data-status="roulette">参数已就绪</span></div>
+        <div class="results">
+          <div class="result"><div class="label">n 枪后生还率</div><div class="value hot" id="rou-r-pn">—</div></div>
+          <div class="result"><div class="label">单发生还率</div><div class="value" id="rou-r-one">—</div></div>
+          <div class="result"><div class="label">首次死亡期望枪数</div><div class="value warn" id="rou-r-exp">—</div></div>
+          <div class="result"><div class="label">模拟实测</div><div class="value ok" id="rou-r-sim">—</div></div>
+        </div>
+        <div class="chart-box"><div class="chart-title">累计生还概率曲线</div><canvas id="rou-canvas" width="760" height="280"></canvas></div>
+        <div class="formula">P(生还 n 枪) = ((S−k)/S)ⁿ　｜　E[首次死亡枪数] = S/k（几何分布）</div>
+        <p class="disclaimer">纯概率模型，不含任何现实操作建议。它存在的意义只有一个：让你直观看到"再试一次"的真实代价。</p>
+      </div>
+
+      <!-- SIM 4: MONTY -->
+      <div class="sim-panel sim-view hidden" id="view-monty">
+        <h3>蒙特霍尔悖论</h3>
+        <p class="sim-desc">三扇门，一扇有奖。你先选一扇，主持人（知道答案）打开另一扇空门，问你换不换。直觉说 50/50，模拟说是 1/3 对 2/3。</p>
+        <div class="controls">
+          <div class="ctrl"><label>门的数量 <b id="mon-d-v">3</b></label><input type="range" id="mon-d" min="3" max="10" step="1" value="3"></div>
+          <div class="ctrl"><label>模拟次数 <b id="mon-n-v">20000</b></label><input type="range" id="mon-n" min="1000" max="100000" step="1000" value="20000"></div>
+          <div class="ctrl"><label>主持人开门数 <b id="mon-h-v">1</b></label><input type="range" id="mon-h" min="1" max="8" step="1" value="1"></div>
+        </div>
+        <div class="sim-actions"><button class="btn btn-primary" data-run="monty">▶ 运行推演</button><span class="note" data-status="monty">参数已就绪</span></div>
+        <div class="results">
+          <div class="result"><div class="label">坚持不换胜率</div><div class="value hot" id="mon-r-stay">—</div></div>
+          <div class="result"><div class="label">换门胜率</div><div class="value ok" id="mon-r-swap">—</div></div>
+          <div class="result"><div class="label">理论不换</div><div class="value" id="mon-r-tstay">—</div></div>
+          <div class="result"><div class="label">理论换门</div><div class="value warn" id="mon-r-tswap">—</div></div>
+        </div>
+        <div class="chart-box"><div class="chart-title">胜率收敛过程 · 随模拟次数</div><canvas id="mon-canvas" width="760" height="280"></canvas></div>
+        <div class="formula">不换胜率 = 1/D　｜　换门胜率 = (D−1)/D · 1/(D−1−H)　｜　D=门数，H=主持人开门数</div>
+        <p class="disclaimer">关键前提：主持人知道答案、必然打开空门、且你的初始选择不受影响。三条件缺一，结论就不成立。</p>
+      </div>
+
+      <!-- SIM 5: EV -->
+      <div class="sim-panel sim-view hidden" id="view-ev">
+        <h3>期望值收敛</h3>
+        <p class="sim-desc">一个游戏：胜率 p，赢了得 W，输了付 L。理论上每局 EV = p·W − (1−p)·L。但要在多少次之后，你的实际结果才会稳定站到 EV 附近？</p>
+        <div class="controls">
+          <div class="ctrl"><label>胜率 p <b id="ev-p-v">0.55</b></label><input type="range" id="ev-p" min="5" max="95" step="1" value="55"></div>
+          <div class="ctrl"><label>赢时收益 W <b id="ev-w-v">1</b></label><input type="range" id="ev-w" min="1" max="10" step="1" value="1"></div>
+          <div class="ctrl"><label>输时损失 L <b id="ev-l-v">1</b></label><input type="range" id="ev-l" min="1" max="10" step="1" value="1"></div>
+          <div class="ctrl"><label>游戏局数 <b id="ev-g-v">500</b></label><input type="range" id="ev-g" min="50" max="5000" step="50" value="500"></div>
+          <div class="ctrl"><label>模拟玩家数 <b id="ev-m-v">500</b></label><input type="range" id="ev-m" min="50" max="2000" step="50" value="500"></div>
+        </div>
+        <div class="sim-actions"><button class="btn btn-primary" data-run="ev">▶ 运行推演</button><span class="note" data-status="ev">参数已就绪</span></div>
+        <div class="results">
+          <div class="result"><div class="label">单局理论 EV</div><div class="value" id="ev-r-ev">—</div></div>
+          <div class="result"><div class="label">500 局总期望</div><div class="value ok" id="ev-r-total">—</div></div>
+          <div class="result"><div class="label">亏损玩家占比</div><div class="value hot" id="ev-r-lose">—</div></div>
+          <div class="result"><div class="label">结果标准差</div><div class="value warn" id="ev-r-sd">—</div></div>
+        </div>
+        <div class="chart-box"><div class="chart-title">玩家累计收益分布 · 直方图</div><canvas id="ev-canvas" width="760" height="280"></canvas></div>
+        <div class="formula">EV = p·W − (1−p)·L　｜　σ² = p(1−p)(W+L)²　｜　总收益 ≈ N·EV ± √N·σ</div>
+        <p class="disclaimer">EV 为正不等于你这次会赢。它只保证：在足够多次重复后，平均值收敛。而你的本金，未必撑得到那一天。</p>
+      </div>
+
+      <!-- SIM 6: KELLY -->
+      <div class="sim-panel sim-view hidden" id="view-kelly">
+        <h3>凯利仓位</h3>
+        <p class="sim-desc">优势确定后，该押多少？凯利公式给出长期增长率最优的比例 f*。这里并排比较：全凯利、半凯利、固定比例、以及"梭哈"在长期中的结局。</p>
+        <div class="controls">
+          <div class="ctrl"><label>胜率 p <b id="kel-p-v">0.55</b></label><input type="range" id="kel-p" min="10" max="90" step="1" value="55"></div>
+          <div class="ctrl"><label>净赔率 b <b id="kel-b-v">1.0</b></label><input type="range" id="kel-b" min="1" max="50" step="1" value="10"></div>
+          <div class="ctrl"><label>初始资金 <b id="kel-w-v">1000</b></label><input type="range" id="kel-w" min="100" max="10000" step="100" value="1000"></div>
+          <div class="ctrl"><label>下注局数 <b id="kel-g-v">200</b></label><input type="range" id="kel-g" min="20" max="1000" step="20" value="200"></div>
+          <div class="ctrl"><label>模拟路径数 <b id="kel-n-v">300</b></label><input type="range" id="kel-n" min="50" max="1000" step="50" value="300"></div>
+        </div>
+        <div class="sim-actions"><button class="btn btn-primary" data-run="kelly">▶ 运行推演</button><span class="note" data-status="kelly">参数已就绪</span></div>
+        <div class="results">
+          <div class="result"><div class="label">凯利最优 f*</div><div class="value hot" id="kel-r-f">—</div></div>
+          <div class="result"><div class="label">全凯利终值(中位)</div><div class="value ok" id="kel-r-full">—</div></div>
+          <div class="result"><div class="label">半凯利终值(中位)</div><div class="value" id="kel-r-half">—</div></div>
+          <div class="result"><div class="label">梭哈破产率</div><div class="value hot" id="kel-r-allin">—</div></div>
+        </div>
+        <div class="chart-box"><div class="chart-title">资金增长 · 各策略中位路径（对数轴）</div><canvas id="kel-canvas" width="760" height="280"></canvas></div>
+        <div class="formula">f* = (b·p − q) / b　｜　q = 1−p　｜　f* &lt; 0 时不应下注</div>
+        <p class="disclaimer">凯利假设你能精确知道 p 和 b，且可以无限细分下注。现实中参数估计误差会被放大——这也是很多人选择"半凯利"的原因。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap footer-grid">
+    <div class="footer-brand"><div class="big">九死一生</div><p class="small" style="margin-top:12px;max-width:340px">高风险决策规则库 + 交互式推演沙盘。<br>把每一次极限抉择，交给可复算的规则。</p></div>
+    <div><h4>EXPLORE</h4><ul><li><a href="rules.html">规则库</a></li><li><a href="sandbox.html">推演沙盘</a></li><li><a href="experiments.html">极限实验</a></li><li><a href="about.html">关于 / 方法论</a></li></ul></div>
+    <div><h4>DOMAINS</h4><ul class="num"><li>jiusiyisheng.com</li><li>jiusiyisheng.cn</li><li>jiusiyisheng.cc</li></ul></div>
+  </div>
+  <div class="wrap footer-bottom"><span>© 2026 九死一生 · RISK LAB</span><span>本站内容为概率教育与规则研究，不构成任何投资、投注建议。</span></div>
+</footer>
+<script src="js/sandbox.js"></script>
+</body>
+</html>
