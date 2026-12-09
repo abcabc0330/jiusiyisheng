@@ -1,0 +1,11 @@
+name = "jiusiyisheng-web"
+main = "index.js"
+compatibility_date = "2026-12-08"
+
+[[routes]]
+pattern = "jiusiyisheng.com"
+custom_domain = true
+
+[[routes]]
+pattern = "www.jiusiyisheng.com"
+custom_domain = true
