@@ -45,7 +45,7 @@
     const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
 
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#0d0d0f';
+    ctx.fillStyle = '#fbfaf6';
     ctx.fillRect(0, 0, W, H);
 
     let minY = opts.minY !== undefined ? opts.minY : Infinity;
@@ -69,8 +69,8 @@
     const Y = (y) => pad.t + ih - (y - minY) / (maxY - minY) * ih;
 
     // grid + axes
-    ctx.strokeStyle = '#24242a'; ctx.lineWidth = 1;
-    ctx.fillStyle = '#71717a'; ctx.font = '11px SFMono-Regular, Menlo, monospace';
+    ctx.strokeStyle = '#dedbd2'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#86827a'; ctx.font = '11px SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (let i = 0; i <= 4; i++) {
       const y = minY + (maxY - minY) * i / 4;
@@ -88,7 +88,7 @@
       ctx.fillText(label, px, H - pad.b + 8);
     }
     if (opts.zeroLine && minY < 0 && maxY > 0) {
-      ctx.strokeStyle = '#4a4a52'; ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#bdb9ae'; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(pad.l, Y(0)); ctx.lineTo(W - pad.r, Y(0)); ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -121,7 +121,7 @@
         if (!s.label) return;
         ctx.fillStyle = s.color || COLORS.red;
         ctx.fillRect(lx, pad.t + 4, 12, 3);
-        ctx.fillStyle = '#a8a8b0';
+        ctx.fillStyle = '#55524b';
         ctx.fillText(s.label, lx + 17, pad.t + 1);
         lx += 17 + ctx.measureText(s.label).width + 18;
       });
@@ -135,12 +135,12 @@
     const W = canvas.width, H = canvas.height;
     const pad = { l: 62, r: 18, t: 16, b: 38 };
     const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
-    ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0d0d0f'; ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, W, H);
     const max = Math.max.apply(null, values) || 1;
     const bw = iw / values.length;
     const X = (y) => pad.t + ih - (y / max) * ih;
-    ctx.strokeStyle = '#24242a'; ctx.lineWidth = 1;
-    ctx.fillStyle = '#71717a'; ctx.font = '11px SFMono-Regular, Menlo, monospace';
+    ctx.strokeStyle = '#dedbd2'; ctx.lineWidth = 1;
+    ctx.fillStyle = '#86827a'; ctx.font = '11px SFMono-Regular, Menlo, monospace';
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (let i = 0; i <= 4; i++) {
       const y = max * i / 4, py = X(y);
