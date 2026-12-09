@@ -40,19 +40,19 @@
         <div><span class="section-index">01 / ENDGAME</span><h2 style="margin-top:12px">残局挑战</h2></div>
         <p>只剩最后一步时，最优解往往和最直觉的那一步相反。</p>
       </div>
-      <article class="exp">
+      <article class="exp reveal">
         <div class="no">01</div>
         <div><h3>最后一发：换不换弹巢</h3><p>左轮六膛一弹，已空放五枪都没响。第六枪，你的生还率是多少？答案不是 1/6，也不是 0——取决于"重置还是不重置"。这是条件信息如何改写概率的经典残局。</p><p class="small dim">实验变量：是否重置弹巢 · 是否知道前五枪结果 · 信息对后验概率的影响</p></div>
         <div class="meta">MODEL <b>条件概率</b><br>TOOL <b>轮盘沙盘</b><br>STATUS <span class="accent">可复现</span></div>
       </article>
-      <article class="exp">
+      <article class="exp reveal">
         <div class="no">02</div>
         <div><h3>破产前最后一注</h3><p>本金只剩一份赌注，目标是翻倍才能翻身。此时该押大搏一把，还是缩小注码慢慢磨？赌徒破产模型给出了一个冷酷的答案：在劣势 game 里，"慢慢磨"只是把破产推迟，并不会改变终点。</p><p class="small dim">实验变量：本金/目标比 · 胜率 p · 押注比例</p></div>
         <div class="meta">MODEL <b>赌徒破产</b><br>TOOL <b>破产沙盘</b><br>STATUS <span class="accent">可复现</span></div>
       </article>
-      <article class="exp">
+      <article class="exp reveal">
         <div class="no">03</div>
-        <div><h3>九死一生的复利暴力</h3><p>单次 90% 生还，重复九次。直觉说"还行"，乘法说 0.387%。这个实验把"高概率事件重复后塌缩"的过程拆成每一步，让你看见曲线是怎样滑落的。</p><p class="small dim">实验变量：单次生还率 · 重复次数 · 半衰次数</p></div>
+        <div><h3>九死一生的复利暴力</h3><p>单次 90% 生还，重复九次。直觉说"还行"，乘法说 38.7%。这个实验把"高概率事件重复后塌缩"的过程拆成每一步，让你看见曲线是怎样滑落的。</p><p class="small dim">实验变量：单次生还率 · 重复次数 · 半衰次数</p></div>
         <div class="meta">MODEL <b>生存衰减</b><br>TOOL <b>生存沙盘</b><br>STATUS <span class="accent">可复现</span></div>
       </article>
     </div>
@@ -80,9 +80,9 @@
         <p>实验室的核心不是给出答案，而是让你能提出自己的问题。</p>
       </div>
       <div class="grid grid-3">
-        <article class="card"><div class="card-no">KIT 01</div><h3>规则可拆解</h3><p>任何高风险玩法都可拆成：单次收益分布、成功概率、重复次数、终止条件、本金约束。五要素齐了，就能进沙盘。</p></article>
-        <article class="card"><div class="card-no">KIT 02</div><h3>参数可替换</h3><p>胜率、赔率、本金、次数全部可调。你可以问"如果胜率只有 52% 呢"，也可以问"如果只能玩十次呢"。</p></article>
-        <article class="card"><div class="card-no">KIT 03</div><h3>结论可反驳</h3><p>每个模型都附公式和前提。前提不成立时，结论作废——这是实验室和玄学的分界线。</p></article>
+        <article class="card reveal"><div class="card-no">KIT 01</div><h3>规则可拆解</h3><p>任何高风险玩法都可拆成：单次收益分布、成功概率、重复次数、终止条件、本金约束。五要素齐了，就能进沙盘。</p></article>
+        <article class="card reveal"><div class="card-no">KIT 02</div><h3>参数可替换</h3><p>胜率、赔率、本金、次数全部可调。你可以问"如果胜率只有 52% 呢"，也可以问"如果只能玩十次呢"。</p></article>
+        <article class="card reveal"><div class="card-no">KIT 03</div><h3>结论可反驳</h3><p>每个模型都附公式和前提。前提不成立时，结论作废——这是实验室和玄学的分界线。</p></article>
       </div>
       <div style="margin-top:34px;padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:3px">
         <span class="mono-label">HAVE A RULE IN MIND?</span>
@@ -101,5 +101,6 @@
   </div>
   <div class="wrap footer-bottom"><span>© 2026 九死一生 · RISK LAB</span><span>本站内容为概率教育与规则研究，不构成任何投资、投注建议。</span></div>
 </footer>
+<script src="js/viz.js"></script>
 </body>
 </html>

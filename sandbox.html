@@ -65,7 +65,7 @@
           <div class="result"><div class="label">理论破产率</div><div class="value warn" id="ruin-r-theory">—</div></div>
         </div>
         <div class="chart-box"><div class="chart-title">本金路径 · 20 条随机轨迹</div><canvas id="ruin-canvas" width="760" height="280"></canvas></div>
-        <div class="formula" id="ruin-formula">理论破产率（p≠0.5）：P(ruin) = ((q/p)^i − (q/p)^k) / (1 − (q/p)^k)，i=B/bet，k=T/bet</div>
+        <div class="formula" id="ruin-formula" data-explain="本金除以每注得到 i，目标除以每注得到 k。胜率 50% 时破产率 = 1 − i/k。结论：一直玩，劣势方必然归零。">理论破产率（p≠0.5）：P(ruin) = ((q/p)^i − (q/p)^k) / (1 − (q/p)^k)，i=B/bet，k=T/bet</div>
         <p class="disclaimer">推演为教学模型，假设每局独立、无庄家抽水、无资金时间成本。现实赌场规则会额外侵蚀你的胜率。</p>
       </div>
 
@@ -87,7 +87,7 @@
           <div class="result"><div class="label">至少死一次</div><div class="value" id="sur-r-dead">—</div></div>
         </div>
         <div class="chart-box"><div class="chart-title">生还概率随次数衰减 · 两条曲线</div><canvas id="sur-canvas" width="760" height="280"></canvas></div>
-        <div class="formula">P(全部生还) = pⁿ　｜　P(至少一次死亡) = 1 − pⁿ　｜　半衰次数 = ln(0.5)/ln(p)</div>
+        <div class="formula" data-explain="把单次生还率自己乘 n 次，就是全部活下来的概率。反过来 1 减它，就是至少死一次的概率。半衰次数告诉你要几次才会掉到一半。">P(全部生还) = pⁿ　｜　P(至少一次死亡) = 1 − pⁿ　｜　半衰次数 = ln(0.5)/ln(p)</div>
         <p class="disclaimer">模型假设每次暴露相互独立。现实中的风险常常相关，重复暴露的后果可能比 pⁿ 更糟。</p>
       </div>
 
@@ -109,7 +109,7 @@
           <div class="result"><div class="label">模拟实测</div><div class="value ok" id="rou-r-sim">—</div></div>
         </div>
         <div class="chart-box"><div class="chart-title">累计生还概率曲线</div><canvas id="rou-canvas" width="760" height="280"></canvas></div>
-        <div class="formula">P(生还 n 枪) = ((S−k)/S)ⁿ　｜　E[首次死亡枪数] = S/k（几何分布）</div>
+        <div class="formula" data-explain="每枪生还率是 (弹膛−子弹)/弹膛，连开 n 枪就自己乘 n 次。期望死亡枪数 = 弹膛/子弹，这是几何分布。">P(生还 n 枪) = ((S−k)/S)ⁿ　｜　E[首次死亡枪数] = S/k（几何分布）</div>
         <p class="disclaimer">纯概率模型，不含任何现实操作建议。它存在的意义只有一个：让你直观看到"再试一次"的真实代价。</p>
       </div>
 
@@ -130,7 +130,7 @@
           <div class="result"><div class="label">理论换门</div><div class="value warn" id="mon-r-tswap">—</div></div>
         </div>
         <div class="chart-box"><div class="chart-title">胜率收敛过程 · 随模拟次数</div><canvas id="mon-canvas" width="760" height="280"></canvas></div>
-        <div class="formula">不换胜率 = 1/D　｜　换门胜率 = (D−1)/D · 1/(D−1−H)　｜　D=门数，H=主持人开门数</div>
+        <div class="formula" data-explain="主持人知道答案又必然开空门，这个动作把「你一开始选错」的概率全部转移到了剩下的门上。门越多，换门优势越明显。">不换胜率 = 1/D　｜　换门胜率 = (D−1)/D · 1/(D−1−H)　｜　D=门数，H=主持人开门数</div>
         <p class="disclaimer">关键前提：主持人知道答案、必然打开空门、且你的初始选择不受影响。三条件缺一，结论就不成立。</p>
       </div>
 
@@ -153,7 +153,7 @@
           <div class="result"><div class="label">结果标准差</div><div class="value warn" id="ev-r-sd">—</div></div>
         </div>
         <div class="chart-box"><div class="chart-title">玩家累计收益分布 · 直方图</div><canvas id="ev-canvas" width="760" height="280"></canvas></div>
-        <div class="formula">EV = p·W − (1−p)·L　｜　σ² = p(1−p)(W+L)²　｜　总收益 ≈ N·EV ± √N·σ</div>
+        <div class="formula" data-explain="期望值只说方向：赢面×赢的钱 减去 输面×输的钱。方差说波动：要多少次才能让平均值站起来。两者一起，才知道你该不该玩。">EV = p·W − (1−p)·L　｜　σ² = p(1−p)(W+L)²　｜　总收益 ≈ N·EV ± √N·σ</div>
         <p class="disclaimer">EV 为正不等于你这次会赢。它只保证：在足够多次重复后，平均值收敛。而你的本金，未必撑得到那一天。</p>
       </div>
 
@@ -176,7 +176,7 @@
           <div class="result"><div class="label">梭哈破产率</div><div class="value hot" id="kel-r-allin">—</div></div>
         </div>
         <div class="chart-box"><div class="chart-title">资金增长 · 各策略中位路径（对数轴）</div><canvas id="kel-canvas" width="760" height="280"></canvas></div>
-        <div class="formula">f* = (b·p − q) / b　｜　q = 1−p　｜　f* &lt; 0 时不应下注</div>
+        <div class="formula" data-explain="胜率乘净赔率，减去输的概率，再除以赔率，就是最优下注比例。算出来是负数就别下注；算出来正数也别超额——超过 f* 反而越玩越少。">f* = (b·p − q) / b　｜　q = 1−p　｜　f* &lt; 0 时不应下注</div>
         <p class="disclaimer">凯利假设你能精确知道 p 和 b，且可以无限细分下注。现实中参数估计误差会被放大——这也是很多人选择"半凯利"的原因。</p>
       </div>
     </div>
@@ -192,5 +192,6 @@
   <div class="wrap footer-bottom"><span>© 2026 九死一生 · RISK LAB</span><span>本站内容为概率教育与规则研究，不构成任何投资、投注建议。</span></div>
 </footer>
 <script src="js/sandbox.js"></script>
+<script src="js/viz.js"></script>
 </body>
 </html>

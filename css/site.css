@@ -292,3 +292,42 @@ footer a:hover { color: var(--red); }
   .sim-panel { padding: 20px; }
   .hero { padding-top: 70px; }
 }
+
+/* ---------- 动态可视化 ---------- */
+.reveal-ready { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.22,.61,.36,1), transform .7s cubic-bezier(.22,.61,.36,1); }
+.reveal-in { opacity: 1; transform: none; }
+
+/* 公式解释气泡 */
+.has-tip { position: relative; cursor: help; border-bottom: 1px dashed var(--ink-mute); }
+.formula-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 6px);
+  background: var(--ink); color: var(--bg); font-family: var(--sans); font-size: 12px;
+  line-height: 1.6; padding: 9px 13px; border-radius: 3px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: .2s ease; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,.15);
+}
+.has-tip:hover .formula-tip, .has-tip:focus-within .formula-tip { opacity: 1; transform: translate(-50%, 0); }
+
+/* 生存衰减可视化（首页） */
+.survival-box {
+  margin-top: 28px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 3px; padding: 22px 24px 18px;
+}
+.survival-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.survival-head .mono-label { color: var(--red); }
+.survival-big { font-family: var(--mono); font-size: 34px; color: var(--red); font-variant-numeric: tabular-nums; }
+.survival-box svg { width: 100%; height: auto; display: block; }
+.survival-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line-soft); padding-top: 12px; margin-top: 6px; }
+.survival-status { font-size: 12px; color: var(--ink-mute); }
+.survival-legend { display: flex; gap: 18px; font-family: var(--mono); font-size: 11px; color: var(--ink-mute); }
+.survival-legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
+.survival-legend .l-main { background: var(--red); }
+.survival-legend .l-cmp { background: var(--amber); }
+
+/* 沙盘数字滚动时的微光 */
+.result .value.ticking { color: var(--red); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready { opacity: 1; transform: none; }
+  .formula-tip { transition: none; }
+}
