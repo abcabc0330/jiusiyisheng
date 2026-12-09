@@ -157,6 +157,11 @@
   /* ---------- 4. 公式 hover 解释 ---------- */
   function initFormulaTips() {
     $$('[data-explain]').forEach((el) => {
+      // 结果数值用 CSS ::after 显示解释（countUp 会重写 textContent，DOM 子节点会被冲掉）
+      if (el.classList && el.classList.contains('value')) {
+        el.classList.add('has-tip');
+        return;
+      }
       const tip = document.createElement('span');
       tip.className = 'formula-tip';
       tip.textContent = el.getAttribute('data-explain');

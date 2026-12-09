@@ -331,3 +331,50 @@ footer a:hover { color: var(--red); }
   .reveal-ready { opacity: 1; transform: none; }
   .formula-tip { transition: none; }
 }
+
+/* ---------- 逐条规则动画图示 ---------- */
+/* 规则行改成可展开：按钮和面板占满整行宽度 */
+.rule-row { position: relative; flex-wrap: wrap; }
+.demo-toggle {
+  grid-column: 1 / -1; justify-self: start; margin-top: 8px;
+  background: none; border: 1px solid var(--line); color: var(--ink-dim);
+  font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+  padding: 5px 12px; border-radius: 2px; cursor: pointer; transition: .18s;
+}
+.demo-toggle:hover { border-color: var(--red); color: var(--red); }
+.demo-panel {
+  grid-column: 1 / -1; display: none; margin-top: 12px;
+  background: var(--bg-soft); border: 1px solid var(--line-soft); border-radius: 2px;
+  padding: 16px 18px;
+}
+.demo-panel.open { display: block; }
+.demo-title { font-size: 12px; color: var(--red); margin-bottom: 10px; letter-spacing: .03em; }
+.demo-canvas { width: 100%; max-width: 560px; height: auto; display: block; }
+
+/* 结果数值的人话解释气泡 */
+.result .value[data-explain] { cursor: help; border-bottom: 1px dashed var(--ink-mute); }
+.result .value[data-explain] .formula-tip { white-space: normal; width: 260px; }
+
+/* 结果数值：用 ::after 显示 data-explain，避免 countUp 覆盖 DOM */
+.result .value.has-tip::after {
+  content: attr(data-explain);
+  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 6px);
+  background: var(--ink); color: var(--bg); font-family: var(--sans); font-size: 12px;
+  line-height: 1.6; padding: 9px 13px; border-radius: 3px; white-space: normal; width: 240px;
+  opacity: 0; pointer-events: none; transition: .2s ease; z-index: 20;
+  box-shadow: 0 8px 24px rgba(0,0,0,.15);
+}
+.result .value.has-tip:hover::after, .result .value.has-tip:focus::after { opacity: 1; transform: translate(-50%, 0); }
+.result .value { position: relative; }
+
+/* 沙盘方法演示动画 */
+.method-demo {
+  margin: 0 0 24px; background: var(--bg-soft); border: 1px solid var(--line-soft);
+  border-radius: 2px; padding: 12px 16px 8px;
+}
+.method-demo-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.method-demo-title { font-size: 12px; color: var(--red); }
+.method-canvas { width: 100%; max-width: 560px; height: auto; display: block; }
+
+/* 首页模块卡内嵌动画 */
+.card-demo-canvas { width: 100%; height: 90px; display: block; margin: 10px 0 2px; opacity: .85; }
