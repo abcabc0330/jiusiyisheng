@@ -318,11 +318,18 @@
     const demo = DEMOS[key];
     canvas._running = true;
     const t0 = performance.now();
+    let visible = true, tick = 0;
+    // 滚出视口就跳过绘制，避免多个动画同时跑拖帧
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: 0.02 }).observe(panel);
+    }
     function frame(now) {
       if (!panel.classList.contains('open')) { canvas._running = false; return; }
-      const t = (now - t0) / 1000;
-      c.clearRect(0, 0, canvas.width, canvas.height);
-      demo.draw(c, canvas.width, canvas.height, REDUCED ? 2 : t);
+      if (visible && (tick++ % 2 === 0)) {
+        const t = (now - t0) / 1000;
+        c.clearRect(0, 0, canvas.width, canvas.height);
+        demo.draw(c, canvas.width, canvas.height, REDUCED ? 2 : t);
+      }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -381,10 +388,13 @@
       const canvas = $('.method-canvas', wrap);
       const c = canvas.getContext('2d');
       const t0 = performance.now() + i * 300;
+      let tick = 0;
       function frame(now) {
-        const t = Math.max(0, (now - t0) / 1000);
-        c.clearRect(0, 0, canvas.width, canvas.height);
-        demo.draw(c, canvas.width, canvas.height, REDUCED ? 2 : t);
+        if (!document.hidden && tick++ % 2 === 0) {
+          const t = Math.max(0, (now - t0) / 1000);
+          c.clearRect(0, 0, canvas.width, canvas.height);
+          demo.draw(c, canvas.width, canvas.height, REDUCED ? 2 : t);
+        }
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
@@ -428,9 +438,12 @@
       card.insertBefore(cv, card.querySelector('.card-bottom'));
       const c = cv.getContext('2d');
       const t0 = performance.now() + i * 350;
+      let tick = 0;
       function frame(now) {
-        c.clearRect(0, 0, cv.width, cv.height);
-        demo.draw(c, cv.width, cv.height, REDUCED ? 2 : (now - t0) / 1000);
+        if (!document.hidden && tick++ % 2 === 0) {
+          c.clearRect(0, 0, cv.width, cv.height);
+          demo.draw(c, cv.width, cv.height, REDUCED ? 2 : (now - t0) / 1000);
+        }
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
@@ -450,9 +463,12 @@
       step.appendChild(cv);
       const c = cv.getContext('2d');
       const t0 = performance.now() + i * 400;
+      let tick = 0;
       function frame(now) {
-        c.clearRect(0, 0, cv.width, cv.height);
-        demo.draw(c, cv.width, cv.height, REDUCED ? 2 : (now - t0) / 1000);
+        if (!document.hidden && tick++ % 2 === 0) {
+          c.clearRect(0, 0, cv.width, cv.height);
+          demo.draw(c, cv.width, cv.height, REDUCED ? 2 : (now - t0) / 1000);
+        }
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
